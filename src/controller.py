@@ -1,5 +1,5 @@
 import re
-import mysql.connector
+import psycopg2
 from src import model, view
 
 def validar_nombre(nombre):
@@ -46,7 +46,7 @@ def procesar_crear_usuario():
       try:
         if model.correo_existe(correo):
           errores.append("- Correo: este correo ya está registrado (o pertenece a un usuario eliminado).")
-      except mysql.connector.Error as err:
+      except psycopg2.Error as err:
         view.mostrar_error(f"Error de base de datos al verificar correo: {err}")
         return
 
@@ -61,9 +61,9 @@ def procesar_crear_usuario():
       nuevo_id = model.crear_usuario(nombre.strip(), correo, password)
       view.mostrar_mensaje(f"Usuario creado correctamente con ID: {nuevo_id}")
       break
-    except mysql.connector.IntegrityError:
+    except psycopg2.IntegrityError:
       view.mostrar_error("El correo electrónico ya existe en la base de datos. Intenta con otro.")
-    except mysql.connector.Error as err:
+    except psycopg2.Error as err:
       view.mostrar_error(f"No se pudo guardar el usuario en MySQL: {err}")
       break
 
@@ -72,7 +72,7 @@ def procesar_listar_usuarios():
   while True:
     try:
       usuarios, pagina_actual, total_paginas = model.listar_usuarios(pagina=pagina_actual, por_pagina=10)
-    except mysql.connector.Error as err:
+    except psycopg2.Error as err:
       view.mostrar_error(f"Error al consultar el listado de usuarios: {err}")
       return
 
@@ -99,7 +99,7 @@ def procesar_consultar_usuario():
       view.mostrar_usuario(usuario)
     else:
       view.mostrar_mensaje("No se encontró ningún usuario activo con ese ID.")
-  except mysql.connector.Error as err:
+  except psycopg2.Error as err:
     view.mostrar_error(f"Error al consultar el usuario en MySQL: {err}")
 
 def procesar_actualizar_usuario():
@@ -114,7 +114,7 @@ def procesar_actualizar_usuario():
     if not usuario_actual:
       view.mostrar_mensaje("No se encontró ningún usuario activo con ese ID.")
       return
-  except mysql.connector.Error as err:
+  except psycopg2.Error as err:
     view.mostrar_error(f"Error al buscar el usuario: {err}")
     return
 
@@ -141,7 +141,7 @@ def procesar_actualizar_usuario():
             errores.append("- Correo: ese correo ya está ocupado por otro registro.")
           else:
             correo_final = nuevo_correo
-        except mysql.connector.Error as err:
+        except psycopg2.Error as err:
           view.mostrar_error(f"Error de base de datos al verificar correo: {err}")
           return
 
@@ -171,9 +171,9 @@ def procesar_actualizar_usuario():
       else:
         view.mostrar_mensaje("No fue posible actualizar el usuario (puede haber sido eliminado).")
       break
-    except mysql.connector.IntegrityError:
+    except psycopg2.IntegrityError:
       view.mostrar_error("Ese correo ya está registrado. Intenta con otro.")
-    except mysql.connector.Error as err:
+    except psycopg2.Error as err:
       view.mostrar_error(f"Error al actualizar en MySQL: {err}")
       break
 
@@ -189,5 +189,5 @@ def procesar_eliminar_usuario():
       view.mostrar_mensaje("Usuario eliminado lógicamente con éxito.")
     else:
       view.mostrar_mensaje("No se encontró un usuario activo con ese ID (o ya fue eliminado).")
-  except mysql.connector.Error as err:
+  except psycopg2.Error as err:
     view.mostrar_error(f"Error al eliminar el usuario : {err}")

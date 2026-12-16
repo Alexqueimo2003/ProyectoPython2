@@ -19,7 +19,10 @@ def cargar_configuracion():
     Exception: Si falta alguna de las variables requeridas en el entorno.
   """
 
-  load_dotenv()
+  #load_dotenv()
+  load_dotenv(override=True)
+
+
 
   # Leemos cada variable 
   servidor = os.getenv("SERVIDOR")

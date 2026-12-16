@@ -4,19 +4,23 @@ Gestiona la conexión a MySQL, el cifrado seguro de contraseñas con bcrypt
 y las operaciones de Insertar, Eliminar Consultar y actualizar.
 """
 
+
 import math
 import bcrypt
-import mysql.connector
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from src.config import cargar_configuracion
 
 def conectar():
   db_config = cargar_configuracion()
-  return mysql.connector.connect(
+  return psycopg2.connect(
     host=db_config["host"],
     port=int(db_config["port"]),
-    database=db_config["database"],
+    dbname=db_config["database"],
     user=db_config["user"],
     password=db_config["password"],
+    sslmode="require",
+    connect_timeout=5,
   )
 
 def encriptar_password(password):
@@ -44,17 +48,18 @@ def crear_usuario(nombre, correo, password):
   conexion = conectar()
   cursor = conexion.cursor()
   try:
-    sql = "INSERT INTO usuarios (nombre, correo, password_hash) VALUES (%s, %s, %s)"
+    sql = "INSERT INTO usuarios (nombre, correo, password_hash) VALUES (%s, %s, %s) RETURNING id"
     cursor.execute(sql, (nombre, correo, password_hash))
+    nuevo_id = cursor.fetchone()[0]
     conexion.commit()
-    return cursor.lastrowid
+    return nuevo_id
   finally:
     cursor.close()
     conexion.close()
 
 def listar_usuarios(pagina=1, por_pagina=10):
   conexion = conectar()
-  cursor = conexion.cursor(dictionary=True)
+  cursor = conexion.cursor(cursor_factory=RealDictCursor)
   try:
     cursor.execute("SELECT COUNT(*) AS total FROM usuarios WHERE deleted_at IS NULL")
     total_registros = cursor.fetchone()["total"]
@@ -86,7 +91,7 @@ def listar_usuarios(pagina=1, por_pagina=10):
 
 def obtener_usuario_por_id(usuario_id):
   conexion = conectar()
-  cursor = conexion.cursor(dictionary=True)
+  cursor = conexion.cursor(cursor_factory=RealDictCursor)
   try:
     sql = "SELECT id, nombre, correo FROM usuarios WHERE id = %s AND deleted_at IS NULL"
     cursor.execute(sql, (usuario_id,))

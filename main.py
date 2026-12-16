@@ -1,5 +1,5 @@
 import sys
-import mysql.connector
+import psycopg2
 from src.config import cargar_configuracion
 from src import controller
 
@@ -14,8 +14,8 @@ def main():
     controller.ejecutar()
   except KeyboardInterrupt:
     print("\n\nPrograma interrumpido por el usuario. ¡Hasta pronto!")
-  except mysql.connector.Error as err:
-    print(f"\n[ERROR DE CONEXIÓN A MYSQL] {err}")
+  except psycopg2.Error as err:
+    print(f"\n[ERROR DE CONEXIÓN A POSTGRESQL] {err}")
 
 if __name__ == "__main__":
   main()
